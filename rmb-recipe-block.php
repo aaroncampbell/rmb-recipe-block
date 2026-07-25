@@ -2,53 +2,45 @@
 /**
  * Plugin Name: Recipe Block
  * Plugin URI: https://github.com/ryelle/rmb-recipe-block
- * Description: A block for displaying recipe content on your site.
- * Version: 1.1.2
- * Author: Kelly Choyce-Dwan
+ * Description: Accessible blocks for displaying recipe content.
+ * Version: 2.0.0
+ * Requires at least: 7.0
+ * Requires PHP: 8.0
+ * Author: Kelly Choyce-Dwan and contributors
  * Author URI: https://ryelle.codes
+ * License: GPL-2.0-or-later
  * Text Domain: rmb-recipe-block
  *
  * @package rmb-recipe-block
  */
 
-defined( 'ABSPATH' ) || die();
-define( 'RMB_RECIPE_VERSION', '1.1.2' );
+defined( 'ABSPATH' ) || exit;
+
+define( 'RMB_RECIPE_VERSION', '2.0.0' );
+define( 'RMB_RECIPE_PLUGIN_DIR', __DIR__ );
+
+require_once RMB_RECIPE_PLUGIN_DIR . '/includes/class-rmb-recipe-structured-data.php';
 
 /**
- * Load up the assets if the assets file exists
+ * Register every public block from its built metadata.
+ *
+ * @return void
  */
-function rmb_recipe_initialize() {
-	$file_exists = file_exists( plugin_dir_path( __FILE__ ) . '/build/recipe-block.asset.php' );
-	if ( $file_exists ) {
-		add_action( 'init', 'rmb_recipe_register_block' );
+function rmb_recipe_register_blocks(): void {
+	$blocks = array(
+		'recipe',
+		'recipe-meta',
+		'recipe-ingredients',
+		'recipe-directions',
+	);
+
+	foreach ( $blocks as $block ) {
+		$block_directory = RMB_RECIPE_PLUGIN_DIR . '/build/' . $block;
+		if ( file_exists( $block_directory . '/block.json' ) ) {
+			register_block_type( $block_directory );
+		}
 	}
 }
-add_action( 'plugins_loaded', 'rmb_recipe_initialize' );
+add_action( 'init', 'rmb_recipe_register_blocks' );
 
-/**
- * Register the recipe block and its scripts.
- */
-function rmb_recipe_register_block() {
-	$path        = plugin_dir_path( __FILE__ ) . '/build/recipe-block.js';
-	$deps_path   = plugin_dir_path( __FILE__ ) . '/build/recipe-block.asset.php';
-	$script_info = require $deps_path;
-
-	wp_register_script(
-		'recipe-block',
-		plugins_url( 'build/recipe-block.js', __FILE__ ),
-		$script_info['dependencies'],
-		$script_info['version']
-	);
-	wp_set_script_translations( 'recipe-block', 'rmb-recipe-block' );
-
-	wp_register_style(
-		'recipe-block',
-		plugins_url( 'build/recipe-block.css', __FILE__ ),
-		array(),
-		$script_info['version']
-	);
-	register_block_type( plugin_dir_path( __FILE__ ) . '/assets/js' );
-	register_block_type( plugin_dir_path( __FILE__ ) . '/assets/js/blocks/recipe-directions' );
-	register_block_type( plugin_dir_path( __FILE__ ) . '/assets/js/blocks/recipe-ingredients' );
-	register_block_type( plugin_dir_path( __FILE__ ) . '/assets/js/blocks/recipe-meta' );
-}
+RMB_Recipe_Structured_Data::register_hooks();

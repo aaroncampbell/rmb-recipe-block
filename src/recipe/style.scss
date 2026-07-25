@@ -1,0 +1,24 @@
+.rmb-recipe__meta-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--rmb-recipe-meta-gap, 1rem);
+}
+
+.rmb-recipe__meta-list-empty {
+	opacity: 0.75;
+}
+
+.rmb-recipe__meta-item {
+	flex: 1 1 var(--rmb-recipe-meta-min-width, 10rem);
+	min-width: 0;
+}
+
+.rmb-recipe__meta-item-label {
+	font-weight: 700;
+	margin-inline-end: 0.25em;
+}
+
+.rmb-recipe-block__ingredients > :first-child,
+.rmb-recipe-block__directions > :first-child {
+	margin-block-end: var(--rmb-recipe-heading-gap, 0.33em);
+}

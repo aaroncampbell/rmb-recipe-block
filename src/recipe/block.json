@@ -1,22 +1,23 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
-	"apiVersion": 2,
+	"apiVersion": 3,
 	"name": "ryelle/recipe",
+	"version": "2.0.0",
 	"title": "Recipe",
 	"category": "widgets",
+	"icon": "media-document",
 	"keywords": [ "food", "cooking", "ingredients", "directions" ],
 	"description": "A recipe block with ingredients, directions, and more.",
 	"textdomain": "rmb-recipe-block",
 	"supports": {
 		"align": [ "wide", "full" ],
+		"html": false,
 		"spacing": {
 			"blockGap": true,
-			"margin": [ "top", "bottom" ],
-			"__experimentalDefaultControls": {
-				"blockGap": true
-			}
+			"margin": [ "top", "bottom" ]
 		}
 	},
-	"editorScript": "recipe-block",
-	"style": "recipe-block"
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
 }

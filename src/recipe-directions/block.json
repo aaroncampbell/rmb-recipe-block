@@ -1,11 +1,13 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
-	"apiVersion": 2,
+	"apiVersion": 3,
 	"name": "ryelle/recipe-directions",
+	"version": "2.0.0",
 	"title": "Directions",
 	"icon": "editor-ol",
 	"category": "widgets",
 	"parent": [ "ryelle/recipe" ],
+	"textdomain": "rmb-recipe-block",
 	"attributes": {
 		"directions": {
 			"type": "string",
@@ -14,11 +16,8 @@
 			"multiline": "li",
 			"default": ""
 		},
-		"level": {
-			"type": "number",
-			"default": 3
-		}
+		"level": { "type": "number", "default": 3 }
 	},
-	"editorScript": "recipe-block",
-	"style": "recipe-block"
+	"supports": { "html": false },
+	"editorScript": "file:./index.js"
 }

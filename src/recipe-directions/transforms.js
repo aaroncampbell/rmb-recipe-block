@@ -1,7 +1,3 @@
-/**
- * External Dependencies
- */
-import { find } from 'lodash';
 import { createBlock } from '@wordpress/blocks';
 
 export default {
@@ -19,16 +15,13 @@ export default {
 			type: 'block',
 			blocks: [ 'ryelle/recipe-ingredients' ],
 			transform: ( { directions }, innerBlocks ) => {
-				const heading = find(
-					innerBlocks,
-					{ name: 'core/heading' },
-					{}
+				const heading = innerBlocks.find(
+					( block ) => block.name === 'core/heading'
 				);
-
 				return createBlock(
 					'ryelle/recipe-ingredients',
 					{ ingredients: directions },
-					[ heading ]
+					heading ? [ heading ] : []
 				);
 			},
 		},
