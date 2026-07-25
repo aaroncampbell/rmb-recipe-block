@@ -1,0 +1,110 @@
+name: recipe_block_modernization
+
+x-wordpress-environment: &wordpress-environment
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: wordpress-local-only
+  WORDPRESS_DEBUG: "1"
+  WORDPRESS_CONFIG_EXTRA: |
+    define( 'WP_ENVIRONMENT_TYPE', 'local' );
+    define( 'SCRIPT_DEBUG', true );
+    define( 'WP_DEBUG_LOG', true );
+    define( 'WP_DEBUG_DISPLAY', false );
+
+services:
+  db-stable:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress-local-only
+      MARIADB_ROOT_PASSWORD: root-local-only
+    command: --skip-log-bin
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - ./.runtime/db-stable:/var/lib/mysql
+
+  wordpress-stable:
+    image: wordpress:7.0.2-php8.5-apache
+    depends_on:
+      db-stable:
+        condition: service_healthy
+    environment:
+      <<: *wordpress-environment
+      WORDPRESS_DB_HOST: db-stable
+      WORDPRESS_DB_NAME: wordpress
+    ports:
+      - "127.0.0.1:8791:80"
+    volumes:
+      - ./.runtime/wordpress-stable:/var/www/html
+      - ${RECIPE_BLOCK_PATH:-.}:/var/www/html/wp-content/plugins/recipe-block:ro
+      - ./tests:/tests:ro
+
+  cli-stable:
+    image: wordpress:cli-php8.5
+    profiles: [ "tools" ]
+    depends_on:
+      db-stable:
+        condition: service_healthy
+    user: "33:33"
+    environment:
+      <<: *wordpress-environment
+      WORDPRESS_DB_HOST: db-stable
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - ./.runtime/wordpress-stable:/var/www/html
+      - ${RECIPE_BLOCK_PATH:-.}:/var/www/html/wp-content/plugins/recipe-block:ro
+      - ./tests:/tests:ro
+
+  db-trunk:
+    image: mariadb:10.11
+    profiles: [ "trunk" ]
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress-local-only
+      MARIADB_ROOT_PASSWORD: root-local-only
+    command: --skip-log-bin
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - ./.runtime/db-trunk:/var/lib/mysql
+
+  wordpress-trunk:
+    image: wordpress:php8.5-apache
+    profiles: [ "trunk" ]
+    depends_on:
+      db-trunk:
+        condition: service_healthy
+    environment:
+      <<: *wordpress-environment
+      WORDPRESS_DB_HOST: db-trunk
+      WORDPRESS_DB_NAME: wordpress
+    ports:
+      - "127.0.0.1:8792:80"
+    volumes:
+      - ./.runtime/wordpress-trunk:/var/www/html
+      - ${RECIPE_BLOCK_PATH:-.}:/var/www/html/wp-content/plugins/recipe-block:ro
+      - ./tests:/tests:ro
+
+  cli-trunk:
+    image: wordpress:cli-php8.5
+    profiles: [ "trunk" ]
+    depends_on:
+      db-trunk:
+        condition: service_healthy
+    user: "33:33"
+    environment:
+      <<: *wordpress-environment
+      WORDPRESS_DB_HOST: db-trunk
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - ./.runtime/wordpress-trunk:/var/www/html
+      - ${RECIPE_BLOCK_PATH:-.}:/var/www/html/wp-content/plugins/recipe-block:ro
+      - ./tests:/tests:ro

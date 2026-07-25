@@ -50,3 +50,8 @@ tests/cli/vendor
 
 # Built files
 /build
+/.runtime/
+/.env.local
+/artifacts/
+/test-results/
+/playwright-report/
