@@ -5,6 +5,6 @@ These fixtures are anonymized from the July 24, 2026 production database snapsho
 - `multiple-groups-footnotes.html`: metadata, an empty image block, two ingredient groups, inline emphasis and a footnote, and a long direction.
 - `missing-image-long-text.html`: no image block, free-form metadata, two ingredient groups, notes, and long list items.
 - `two-recipes-one-post.html`: two top-level Recipe blocks in one post, each with all three child block types.
-- `installed-1.1.2-save.html`: synthetic output from the installed 1.1.2 source's older save functions, retained to test the historical classless parent wrapper and child wrappers without automatic block classes.
+- `installed-1.1.2-save.html`: synthetic output from the installed 1.1.2 source's save functions, including Block API v1's automatically injected wrapper classes and older core heading markup.
 
 The production snapshot was queried read-only through a disposable MariaDB container whose bind-mounted data directory remained inside the modernization workspace. It was not connected to WordPress or any production service.
