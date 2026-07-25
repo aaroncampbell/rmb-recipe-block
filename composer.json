@@ -1,5 +1,5 @@
 {
-	"name": "ryelle/rmb-recipe-block",
+	"name": "aaroncampbell/christens-recipes-recipe-block",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"description": "Blocks for displaying recipes on WordPress sites.",
@@ -9,7 +9,7 @@
 		"wordpress"
 	],
 	"support": {
-		"issues": "https://github.com/ryelle/rmb-recipe-block/issues"
+		"issues": "https://github.com/aaroncampbell/rmb-recipe-block/issues"
 	},
 	"require": {
 		"php": ">=8.0"

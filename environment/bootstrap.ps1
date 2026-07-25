@@ -55,9 +55,9 @@ function Initialize-WordPress {
 		) ) | Out-Null
 	}
 
-	$active = Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @( 'plugin', 'is-active', 'recipe-block' ) ) -AllowFailure
+	$active = Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @( 'plugin', 'is-active', 'christens-recipes-recipe-block' ) ) -AllowFailure
 	if ( $active -ne 0 ) {
-		Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @( 'plugin', 'activate', 'recipe-block', '--quiet' ) ) | Out-Null
+		Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @( 'plugin', 'activate', 'christens-recipes-recipe-block', '--quiet' ) ) | Out-Null
 	}
 	Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @( 'core', 'version' ) ) | Out-Null
 }

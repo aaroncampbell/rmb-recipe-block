@@ -4,6 +4,6 @@ includes:
 parameters:
 	level: 8
 	paths:
-		- rmb-recipe-block.php
+		- christens-recipes-recipe-block.php
 		- includes
 	treatPhpDocTypesAsCertain: false

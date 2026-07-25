@@ -1,6 +1,6 @@
-# Recipe Block
+# Recipe Block for ChristensRecipes.com
 
-Recipe Block supplies four theme-agnostic WordPress blocks for readable recipe content and accurate Recipe JSON-LD:
+Recipe Block for ChristensRecipes.com supplies four theme-agnostic WordPress blocks for readable recipe content and accurate Recipe JSON-LD:
 
 - `ryelle/recipe`
 - `ryelle/recipe-meta`
@@ -34,6 +34,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Create the production ZIP with `npm run release`. The ZIP contains only the plugin entry point, built block assets and dependency files, server-side code, WordPress.org readme, and third-party notices.
+Create the production ZIP with `npm run release`. It produces `christens-recipes-recipe-block-2.0.0.zip` with a matching `christens-recipes-recipe-block/` plugin directory. The ZIP contains only the plugin entry point, built block assets and dependency files, server-side code, WordPress readme, and third-party notices.
+
+The legacy `ryelle/*` block names, `rmb-recipe-block` text domain, CSS classes, and structured-data filter names are intentionally retained as compatibility identifiers. The new distribution slug must not be active alongside the original `recipe-block` plugin because both register the same blocks.
 
 See [ASSESSMENT.md](ASSESSMENT.md), [STRUCTURED-DATA.md](STRUCTURED-DATA.md), and [UPGRADE.md](UPGRADE.md) for the compatibility evidence and operational guidance.

@@ -2,7 +2,7 @@
 
 ## Output model
 
-Recipe Block emits one server-rendered JSON-LD script on singular posts that contain at least one `ryelle/recipe` block. The script contains a Schema.org `@graph` with one `Recipe` entity per parent block, preserving multiple recipes in one post. No front-end JavaScript is required.
+Recipe Block for ChristensRecipes.com emits one server-rendered JSON-LD script on singular posts that contain at least one `ryelle/recipe` block. The script contains a Schema.org `@graph` with one `Recipe` entity per parent block, preserving multiple recipes in one post. No front-end JavaScript is required.
 
 The implementation parses saved blocks on every singular page render. It does not add post meta, rewrite blocks, run a migration, or cache data outside normal page caches.
 

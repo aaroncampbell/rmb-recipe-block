@@ -1,15 +1,15 @@
 {
-	"name": "rmb-recipe-block",
-	"title": "Recipe Block",
+	"name": "christens-recipes-recipe-block",
+	"title": "Recipe Block for ChristensRecipes.com",
 	"version": "2.0.0",
 	"private": true,
 	"description": "Blocks for displaying accessible, structured recipe content in WordPress.",
 	"author": "Kelly Choyce-Dwan and contributors",
 	"license": "GPL-2.0-or-later",
-	"homepage": "https://github.com/ryelle/rmb-recipe-block",
+	"homepage": "https://github.com/aaroncampbell/rmb-recipe-block",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/ryelle/rmb-recipe-block.git"
+		"url": "https://github.com/aaroncampbell/rmb-recipe-block.git"
 	},
 	"engines": {
 		"node": ">=24.0.0",
@@ -21,7 +21,7 @@
 		"languages/**",
 		"THIRD-PARTY-NOTICES.md",
 		"readme.txt",
-		"rmb-recipe-block.php"
+		"christens-recipes-recipe-block.php"
 	],
 	"devDependencies": {
 		"@playwright/test": "1.62.0",

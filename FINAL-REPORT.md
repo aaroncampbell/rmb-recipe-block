@@ -2,11 +2,12 @@
 
 ## Outcome
 
-Recipe Block 2.0 is prepared for WordPress 7.0+ and PHP 8.5 while retaining the serialized-content contract of the four `ryelle/*` blocks. Representative production-derived fixtures parse, render, open, edit, save, reload, and revalidate without migration or content loss.
+Recipe Block for ChristensRecipes.com 2.0 is prepared for WordPress 7.0+ and PHP 8.5 while retaining the serialized-content contract of the four `ryelle/*` blocks. Its distribution slug is `christens-recipes-recipe-block`. Representative production-derived fixtures parse, render, open, edit, save, reload, and revalidate without migration or content loss.
 
 ## Public contracts
 
-- Unchanged: block names, existing attributes, saved HTML, stable `wp-block-ryelle-*` classes, readable no-JavaScript front-end content, and GPL-2.0-or-later licensing.
+- Unchanged: block names, existing attributes, saved HTML, stable `wp-block-ryelle-*` classes, legacy internal identifiers, readable no-JavaScript front-end content, and GPL-2.0-or-later licensing.
+- Changed: the plugin display name, entry filename, distribution directory, and release ZIP identify the Christen's Recipes-maintained fork. The original and renamed packages must not be active simultaneously.
 - Added: server registration for all four blocks from Block API v3 metadata, generated dependency files, CSS custom properties, and server-rendered Recipe JSON-LD.
 - Editor-only change: legacy multiline RichText controls are represented as accessible per-item editors; their saved list markup is unchanged.
 - New extension points: structured-data output, provider detection, entity, and graph filters documented in `STRUCTURED-DATA.md`.

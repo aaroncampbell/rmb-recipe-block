@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Recipe Block
- * Plugin URI: https://github.com/ryelle/rmb-recipe-block
- * Description: Accessible blocks for displaying recipe content.
+ * Plugin Name: Recipe Block for ChristensRecipes.com
+ * Plugin URI: https://github.com/aaroncampbell/rmb-recipe-block
+ * Description: Accessible recipe blocks maintained for ChristensRecipes.com.
  * Version: 2.0.0
  * Requires at least: 7.0
  * Requires PHP: 8.0
