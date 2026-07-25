@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ trunk, modernization/wp7-php85 ]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: shivammathur/setup-php@v3
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm run ci
+      - run: composer ci
+      - run: npm run release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: recipe-block-release
+          path: artifacts/*.zip
+
+  wordpress-runtime:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - shell: pwsh
+        run: ./environment/bootstrap.ps1 -Target stable
+      - run: docker compose --profile tools run --rm cli-stable php -d error_reporting=24575 /usr/local/bin/wp --no-color eval-file /tests/runtime/baseline.php
+      - run: docker compose --profile tools run --rm cli-stable php -d error_reporting=24575 /usr/local/bin/wp --no-color eval-file /tests/runtime/import-fixtures.php
+      - run: docker compose --profile tools run --rm cli-stable php -d error_reporting=24575 /usr/local/bin/wp --no-color eval-file /tests/runtime/structured-data.php
+      - run: npm run test:e2e
+      - if: always()
+        run: docker compose --profile tools down
+
+  wordpress-trunk-smoke:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - shell: pwsh
+        run: ./environment/bootstrap.ps1 -Target trunk
+      - run: docker compose --profile trunk run --rm cli-trunk php -d error_reporting=24575 /usr/local/bin/wp --no-color eval-file /tests/runtime/baseline.php
+      - if: always()
+        run: docker compose --profile trunk down

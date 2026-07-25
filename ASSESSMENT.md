@@ -7,7 +7,7 @@ Scope: evidence gathered before broad implementation
 
 Recipe Block 1.1.2 can still activate and its static front-end content remains readable on WordPress 7.0.2 and PHP 8.5, but the published/installed architecture is not responsibly maintainable as-is. Its editor build does not build on Node 24, its locked JavaScript tree reports 79 advisories (including 6 critical and 39 high), three public blocks are registered only in JavaScript, and the old API/build configuration prevents a clean WordPress 7 editor integration.
 
-The safest path is an in-place, no-bulk-migration release: preserve current saved markup as the canonical `save` output wherever possible; add frozen deprecations for the older classless wrappers; register all four blocks from copied build-time `block.json` metadata; update all four blocks to API version 3; then add server-side structured data that reads the existing block tree without changing stored content.
+The safest path is an in-place, no-bulk-migration release: preserve current saved markup as the canonical `save` output; freeze the existing older title-attribute deprecations with their original API semantics; register all four blocks from copied build-time `block.json` metadata; update all four blocks to API version 3; then add server-side structured data that reads the existing block tree without changing stored content.
 
 ## Evidence inventory
 
@@ -31,7 +31,7 @@ The installed snapshot and upstream `main` both identify as 1.1.2, but they are 
 - The installed package includes built assets; upstream intentionally excludes `build/` from Git.
 - The installed browser bundle's dependency file lists `lodash`, `wp-block-editor`, `wp-blocks`, `wp-components`, `wp-element`, `wp-i18n`, and `wp-polyfill`.
 
-This difference matters: production content contains the newer `wp-block-ryelle-*` wrapper classes, while historical 1.1.2 source can produce wrappers without those classes. Both forms are therefore compatibility contracts.
+This difference matters: production content contains `wp-block-ryelle-*` wrapper classes. Although the installed source sets some class names manually, Block API v1's save filters also injected the standard wrapper classes; exact editor tests confirmed that these classes, not a classless wrapper, are the installed 1.1.2 contract.
 
 ### Production-content evidence
 
@@ -76,8 +76,7 @@ The public contract is block name plus parseable attributes plus the exact stati
 ### `ryelle/recipe`
 
 - Accept all existing allowed inner blocks and arbitrary ordering.
-- Preserve the parent `<div>` and current `wp-block-ryelle-recipe` wrapper output.
-- Support the older classless parent wrapper through a frozen deprecation.
+- Preserve the parent `<div>` and `wp-block-ryelle-recipe` wrapper output across the Block API upgrade.
 - Do not require an image, heading, metadata, ingredients, or directions to be present.
 
 ### `ryelle/recipe-meta`
@@ -143,7 +142,7 @@ Google currently requires `name` and `image` for Recipe rich-result eligibility,
 
 ## Recommended upgrade sequence
 
-1. Freeze the anonymized fixtures and saved-output snapshots; add parser/serializer and editor-validation tests for both current production and older 1.1.2 wrappers.
+1. Freeze the anonymized fixtures and saved-output snapshots; add parser/serializer and editor-validation tests for current production and the installed 1.1.2 save shape.
 2. Replace the Node/PHP tooling with Node 24/npm 11-compatible, locked dependencies; make clean build/lint/static-analysis gates pass before changing behavior.
 3. Make `block.json` the canonical metadata source, copy metadata and generated `.asset.php` files into `build/`, and server-register all four built metadata directories.
 4. Normalize the text domain to `rmb-recipe-block`, remove obsolete imports/Lodash, and move all blocks to API version 3 while holding current save output constant.

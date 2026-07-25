@@ -7,7 +7,7 @@ x-wordpress-environment: &wordpress-environment
   WORDPRESS_CONFIG_EXTRA: |
     define( 'WP_ENVIRONMENT_TYPE', 'local' );
     define( 'SCRIPT_DEBUG', true );
-    define( 'WP_DEBUG_LOG', true );
+    define( 'WP_DEBUG_LOG', ! ( defined( 'WP_CLI' ) && WP_CLI ) );
     define( 'WP_DEBUG_DISPLAY', false );
 
 services:
@@ -36,6 +36,7 @@ services:
       <<: *wordpress-environment
       WORDPRESS_DB_HOST: db-stable
       WORDPRESS_DB_NAME: wordpress
+      HTTP_HOST: localhost:8791
     ports:
       - "127.0.0.1:8791:80"
     volumes:
@@ -74,7 +75,7 @@ services:
       timeout: 5s
       retries: 30
     volumes:
-      - ./.runtime/db-trunk:/var/lib/mysql
+      - ./.runtime/db-trunk-next:/var/lib/mysql
 
   wordpress-trunk:
     image: wordpress:php8.5-apache
@@ -89,7 +90,7 @@ services:
     ports:
       - "127.0.0.1:8792:80"
     volumes:
-      - ./.runtime/wordpress-trunk:/var/www/html
+      - ./.runtime/wordpress-trunk-next:/var/www/html
       - ${RECIPE_BLOCK_PATH:-.}:/var/www/html/wp-content/plugins/recipe-block:ro
       - ./tests:/tests:ro
 
@@ -99,12 +100,14 @@ services:
     depends_on:
       db-trunk:
         condition: service_healthy
-    user: "33:33"
+    user: "0:0"
     environment:
       <<: *wordpress-environment
       WORDPRESS_DB_HOST: db-trunk
       WORDPRESS_DB_NAME: wordpress
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+      HTTP_HOST: localhost:8792
     volumes:
-      - ./.runtime/wordpress-trunk:/var/www/html
+      - ./.runtime/wordpress-trunk-next:/var/www/html
       - ${RECIPE_BLOCK_PATH:-.}:/var/www/html/wp-content/plugins/recipe-block:ro
       - ./tests:/tests:ro

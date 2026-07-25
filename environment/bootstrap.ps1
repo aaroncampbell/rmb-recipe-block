@@ -4,9 +4,23 @@ param(
 	[string] $Target = 'stable'
 )
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $repositoryRoot
+
+function Invoke-Compose {
+	param(
+		[string[]] $Arguments,
+		[switch] $AllowFailure
+	)
+
+	& docker compose @Arguments | Out-Host
+	$exitCode = $LASTEXITCODE
+	if ( $exitCode -ne 0 -and -not $AllowFailure ) {
+		throw "docker compose failed with exit code $exitCode."
+	}
+	return $exitCode
+}
 
 function Initialize-WordPress {
 	param(
@@ -14,13 +28,18 @@ function Initialize-WordPress {
 		[string] $Url,
 		[string[]] $ComposeArguments
 	)
-
-	docker compose @ComposeArguments up --detach "db-$Name"
+	$wpCommand = @( 'php', '-d', 'error_reporting=24575', '/usr/local/bin/wp', '--no-color' )
 	if ( $Name -eq 'trunk' ) {
-		docker compose @ComposeArguments run --rm cli-trunk wp core download --version=nightly --force
+		$wpCommand += '--allow-root'
 	}
-	docker compose @ComposeArguments up --detach "wordpress-$Name"
-	$wordpressPath = Join-Path $repositoryRoot ".runtime/wordpress-$Name/wp-load.php"
+
+	Invoke-Compose -Arguments ( $ComposeArguments + @( 'up', '--detach', "db-$Name" ) ) | Out-Null
+	Invoke-Compose -Arguments ( $ComposeArguments + @( 'up', '--detach', "wordpress-$Name" ) ) | Out-Null
+	if ( $Name -eq 'trunk' ) {
+		Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', 'cli-trunk' ) + $wpCommand + @( 'core', 'download', '--version=nightly', '--force', '--skip-content' ) ) | Out-Null
+	}
+	$runtimeDirectory = if ( $Name -eq 'trunk' ) { 'wordpress-trunk-next' } else { "wordpress-$Name" }
+	$wordpressPath = Join-Path $repositoryRoot ".runtime/$runtimeDirectory/wp-load.php"
 	for ( $attempt = 0; $attempt -lt 60 -and -not ( Test-Path -LiteralPath $wordpressPath ); $attempt++ ) {
 		Start-Sleep -Seconds 1
 	}
@@ -28,20 +47,19 @@ function Initialize-WordPress {
 		throw "WordPress files were not initialized for $Name."
 	}
 
-	docker compose @ComposeArguments run --rm "cli-$Name" wp core is-installed 2>$null
-	if ( $LASTEXITCODE -ne 0 ) {
-		docker compose @ComposeArguments run --rm "cli-$Name" wp core install `
-			"--url=$Url" `
-			--title='Recipe Block Test' `
-			--admin_user=admin `
-			--admin_password=local-test-only `
-			--admin_email=admin@example.test `
-			--skip-email
+	$installed = Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @( 'core', 'is-installed' ) ) -AllowFailure
+	if ( $installed -ne 0 ) {
+		Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @(
+			'core', 'install', "--url=$Url", '--title=Recipe Block Test', '--admin_user=admin',
+			'--admin_password=local-test-only', '--admin_email=admin@example.test', '--skip-email', '--quiet'
+		) ) | Out-Null
 	}
 
-	docker compose @ComposeArguments run --rm "cli-$Name" wp plugin activate recipe-block
-	docker compose @ComposeArguments run --rm "cli-$Name" wp rewrite structure '/%postname%/' --hard
-	docker compose @ComposeArguments run --rm "cli-$Name" wp core version
+	$active = Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @( 'plugin', 'is-active', 'recipe-block' ) ) -AllowFailure
+	if ( $active -ne 0 ) {
+		Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @( 'plugin', 'activate', 'recipe-block', '--quiet' ) ) | Out-Null
+	}
+	Invoke-Compose -Arguments ( $ComposeArguments + @( 'run', '--rm', "cli-$Name" ) + $wpCommand + @( 'core', 'version' ) ) | Out-Null
 }
 
 if ( $Target -in 'stable', 'all' ) {
